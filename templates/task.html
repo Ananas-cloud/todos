@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day {{ task.day_number }} - Life Upgrade Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% if theme == 'light' %}light-mode{% else %}dark-mode{% endif %}">
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="container nav-container">
+            <a href="/" class="logo">
+                <span>🌱</span> Life Upgrade Planner
+            </a>
+            <nav class="nav-actions">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/profile">Profile</a>
+                <form action="/toggle-theme" method="POST" style="display:inline; margin-left: 8px;">
+                    <button type="submit" class="theme-btn">
+                        {% if theme == 'light' %}🌙 Dark Mode{% else %}☀️ Light Mode{% endif %}
+                    </button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container" style="max-width: 750px;">
+        
+        <!-- Flash messages warning/success -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-msg {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Breadcrumb / Header card -->
+        <div class="card" style="padding: 24px 30px; margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h1 style="font-size: 28px; margin-bottom: 4px;">Day {{ task.day_number }}</h1>
+                    <p style="margin-bottom: 0; font-size: 14px;">Upgrade Domain: <strong style="color: var(--primary);">{{ profile.domain }}</strong></p>
+                </div>
+                <a href="/dashboard" class="btn btn-outline" style="padding: 8px 16px; font-size: 14px;">
+                    📋 Dashboard
+                </a>
+            </div>
+            
+            <div class="task-header-meta" style="margin-top: 16px; margin-bottom: 0;">
+                <span class="meta-item">⏱️ Focus: {{ task.est_time }}</span>
+                <span class="meta-item">🛡️ Tier: {{ profile.level }}</span>
+                <span class="meta-item">
+                    {% if task.main_completed and task.habit_completed and task.lifestyle_completed and task.reflection_completed %}
+                        🟢 Day Completed
+                    {% else %}
+                        🟡 Incomplete
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Task Checklist Form -->
+        <form action="/day/{{ task.day_number }}/save" method="POST" class="checklist-form">
+            
+            <!-- 1. Main Task Card -->
+            <label class="checkbox-card {% if task.main_completed %}checked{% endif %}">
+                <input type="checkbox" name="main_completed" value="1" {% if task.main_completed %}checked{% endif %}>
+                <div class="checkbox-card-content">
+                    <span class="type-tag main">Main Action</span>
+                    <h4>{{ task.main_task }}</h4>
+                    <p>Estimated execution duration: {{ task.est_time }}</p>
+                </div>
+            </label>
+            
+            <!-- 2. Habit Card -->
+            <label class="checkbox-card {% if task.habit_completed %}checked{% endif %}">
+                <input type="checkbox" name="habit_completed" value="1" {% if task.habit_completed %}checked{% endif %}>
+                <div class="checkbox-card-content">
+                    <span class="type-tag habit">Daily Habit</span>
+                    <h4>{{ task.habit }}</h4>
+                    <p>Maintain this small, positive action throughout the day.</p>
+                </div>
+            </label>
+            
+            <!-- 3. Lifestyle Card -->
+            <label class="checkbox-card {% if task.lifestyle_completed %}checked{% endif %}">
+                <input type="checkbox" name="lifestyle_completed" value="1" {% if task.lifestyle_completed %}checked{% endif %}>
+                <div class="checkbox-card-content">
+                    <span class="type-tag lifestyle">Lifestyle Upgrade</span>
+                    <h4>{{ task.lifestyle }}</h4>
+                    <p>A conscious structural adjustment to improve your daily focus environment.</p>
+                </div>
+            </label>
+
+            <!-- 4. Reflection Journal Prompt Card -->
+            <div class="reflection-area">
+                <span class="checkbox-card-content" style="display: block; margin-bottom: 10px;">
+                    <span class="type-tag main" style="background-color: rgba(245, 158, 11, 0.15); color: var(--warning);">Daily Reflection</span>
+                </span>
+                <h4>Self-Reflection Prompt</h4>
+                <p class="prompt">{{ task.reflection_prompt }}</p>
+                
+                <div class="form-group" style="margin-bottom: 0; margin-top: 12px;">
+                    <textarea name="reflection_response" class="form-control" rows="4" placeholder="Write down your thoughts, observations, or roadblocks today..." style="resize: vertical;">{{ task.reflection_response or '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Submit Logs Button -->
+            <button type="submit" class="btn btn-secondary" style="font-size: 16px; padding: 14px; margin-top: 10px; width: 100%;">
+                💾 Save Day {{ task.day_number }} Progress
+            </button>
+        </form>
+
+        <!-- Previous / Next Day Navigation Panel -->
+        <div class="day-nav">
+            {% if task.day_number > 1 %}
+                <a href="/day/{{ task.day_number - 1 }}" class="btn btn-outline">⬅️ Day {{ task.day_number - 1 }}</a>
+            {% else %}
+                <span class="btn btn-disabled">⬅️ Start</span>
+            {% endif %}
+
+            <a href="/dashboard" class="btn btn-outline">📋 All Days</a>
+
+            {% if task.day_number < 21 %}
+                <a href="/day/{{ task.day_number + 1 }}" class="btn btn-outline">Day {{ task.day_number + 1 }} ➡️</a>
+            {% else %}
+                <span class="btn btn-disabled">Finish ➡️</span>
+            {% endif %}
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Life Upgrade Planner. Built for personal mastery. No JS required.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

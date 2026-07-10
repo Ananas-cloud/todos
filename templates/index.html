@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21-Day Life Upgrade Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% if theme == 'light' %}light-mode{% else %}dark-mode{% endif %}">
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="container nav-container">
+            <a href="/" class="logo">
+                <span>🌱</span> Life Upgrade Planner
+            </a>
+            <div class="nav-actions">
+                <form action="/toggle-theme" method="POST" style="display:inline;">
+                    <button type="submit" class="theme-btn">
+                        {% if theme == 'light' %}🌙 Dark Mode{% else %}☀️ Light Mode{% endif %}
+                    </button>
+                </form>
+                {% if profile %}
+                    <a href="/dashboard" class="btn btn-outline" style="padding: 6px 12px; font-size: 13px;">Dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Landing Content -->
+    <main class="container">
+        <div class="hero">
+            <h1>Upgrade Your Life in 21 Days</h1>
+            <p>
+                Science shows it takes 21 days to form a new habit. Choose an area of life, commit to small daily actions, log your progress, and watch steady improvements stack up.
+            </p>
+            {% if profile %}
+                <div style="display: flex; justify-content: center; gap: 16px;">
+                    <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+                    <form action="/restart" method="POST" onsubmit="return confirm('Starting a new challenge will permanently erase your current progress. Continue?');" style="display: inline;">
+                        <button type="submit" class="btn btn-outline">Start New Journey</button>
+                    </form>
+                </div>
+            {% else %}
+                <a href="/setup" class="btn btn-primary" style="font-size: 18px; padding: 14px 32px;">Begin Your Journey</a>
+            {% endif %}
+        </div>
+
+        <h2 style="text-align: center; margin-bottom: 30px;">Choose Your Path of Growth</h2>
+        <div class="features-grid">
+            <div class="card feature-card">
+                <div class="icon">📚</div>
+                <h3>Studies</h3>
+                <p>Learn memory techniques, active recall methods, and build structured, distraction-free study blocks.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="icon">💻</div>
+                <h3>Coding</h3>
+                <p>Form a daily programming rhythm. Practice logic design, documentation reading, and project sprints.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="icon">⚡</div>
+                <h3>Productivity</h3>
+                <p>Maximize focus with Pomodoro splits, priority mapping, inbox cleansing, and task time-boxing.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="icon">🏃</div>
+                <h3>Fitness</h3>
+                <p>Improve body mobility, strength stamina, daily step frequencies, and active stretching habits.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="icon">🧠</div>
+                <h3>Mental Wellness</h3>
+                <p>Cultivate daily journaling, gratitude logs, screen boundary guidelines, and breathing meditations.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="icon">🍏</div>
+                <h3>Nutrition & Sleep</h3>
+                <p>Track hydration consistency, clean diet principles, sleep-wake schedules, and caffeine limits.</p>
+            </div>
+        </div>
+
+        <!-- How It Works Section -->
+        <div class="card" style="margin-top: 50px; text-align: center;">
+            <h2 style="margin-bottom: 24px;">The 21-Day Blueprint</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; text-align: left;">
+                <div>
+                    <h3 style="color: var(--primary);">1. Create Profile</h3>
+                    <p style="font-size: 14px;">Select your growth domain, input your daily available target hours, and register your sleeping patterns.</p>
+                </div>
+                <div>
+                    <h3 style="color: var(--primary);">2. Complete Daily Actions</h3>
+                    <p style="font-size: 14px;">Each day reveals a specific main task, a daily habit, and a conscious lifestyle change customized for your path.</p>
+                </div>
+                <div>
+                    <h3 style="color: var(--primary);">3. Write Reflections</h3>
+                    <p style="font-size: 14px;">Answer a daily reflection prompt to solidify what you learned and recognize mental blocks.</p>
+                </div>
+                <div>
+                    <h3 style="color: var(--primary);">4. Track Badges & Heatmap</h3>
+                    <p style="font-size: 14px;">Monitor your consistency score, unlock achievements, watch your streak grow, and review AI Coach feedback.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Life Upgrade Planner. Built for personal mastery and conscious habit building. No JS required.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

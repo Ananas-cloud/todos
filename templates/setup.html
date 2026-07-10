@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Journey - Life Upgrade Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% if theme == 'light' %}light-mode{% else %}dark-mode{% endif %}">
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="container nav-container">
+            <a href="/" class="logo">
+                <span>🌱</span> Life Upgrade Planner
+            </a>
+            <div class="nav-actions">
+                <form action="/toggle-theme" method="POST" style="display:inline;">
+                    <button type="submit" class="theme-btn">
+                        {% if theme == 'light' %}🌙 Dark Mode{% else %}☀️ Light Mode{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container" style="max-width: 650px;">
+        
+        <!-- Flash messages warning/success -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-msg {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2 style="text-align: center; margin-bottom: 8px;">Start Your Upgrade</h2>
+            <p style="text-align: center; font-size: 14px; margin-bottom: 30px;">Configure your profile details to generate a customized 21-day self-improvement schedule.</p>
+            
+            <form action="/setup" method="POST">
+                
+                <!-- Name -->
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" class="form-control" placeholder="Enter your name" required>
+                </div>
+                
+                <!-- Domain Selection -->
+                <div class="form-group">
+                    <label for="domain">Select Growth Domain</label>
+                    <select id="domain" name="domain" class="form-control" required>
+                        <option value="Studies">Studies</option>
+                        <option value="Coding and Programming">Coding and Programming</option>
+                        <option value="Fitness">Fitness</option>
+                        <option value="Productivity">Productivity</option>
+                        <option value="Mental Wellness">Mental Wellness</option>
+                        <option value="Communication Skills">Communication Skills</option>
+                        <option value="Confidence Building">Confidence Building</option>
+                        <option value="Financial Discipline">Financial Discipline</option>
+                        <option value="Reading Habit">Reading Habit</option>
+                        <option value="Time Management">Time Management</option>
+                        <option value="Sleep Improvement">Sleep Improvement</option>
+                        <option value="Nutrition and Healthy Eating">Nutrition and Healthy Eating</option>
+                        <option value="Relationships">Relationships</option>
+                        <option value="Career Growth">Career Growth</option>
+                        <option value="Custom Domain">Custom Domain (Enter Below)</option>
+                    </select>
+                </div>
+                
+                <!-- Custom Domain input -->
+                <div class="form-group">
+                    <label for="custom_domain">Custom Domain Name</label>
+                    <input type="text" id="custom_domain" name="custom_domain" class="form-control" placeholder="Only if 'Custom Domain' is selected above">
+                </div>
+
+                <!-- Current Experience Level -->
+                <div class="form-group">
+                    <label>Current Experience Level</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="lvl-beg" name="level" value="Beginner" checked>
+                            <label for="lvl-beg">Beginner</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="lvl-int" name="level" value="Intermediate">
+                            <label for="lvl-int">Intermediate</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="lvl-adv" name="level" value="Advanced">
+                            <label for="lvl-adv">Advanced</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Available Time & Wake/Sleep Times -->
+                <div class="form-group">
+                    <label for="available_time">Daily Committed Time (Minutes)</label>
+                    <select id="available_time" name="available_time" class="form-control">
+                        <option value="15">15 Minutes</option>
+                        <option value="30" selected>30 Minutes</option>
+                        <option value="45">45 Minutes</option>
+                        <option value="60">60 Minutes</option>
+                        <option value="90">90+ Minutes</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="wake_time">Preferred Wake-Up Time</label>
+                        <input type="time" id="wake_time" name="wake_time" class="form-control" value="07:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sleep_time">Preferred Sleep Time</label>
+                        <input type="time" id="sleep_time" name="sleep_time" class="form-control" value="22:30" required>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 10px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Profile & Build Plan</button>
+                    <a href="/" class="btn btn-outline" style="width: 100%; margin-top: 12px;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Life Upgrade Planner. Built for personal mastery. No JS required.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

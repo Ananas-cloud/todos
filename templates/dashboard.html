@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Life Upgrade Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Embedded Heatmap Extra Layout Styles */
+        .heatmap-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .heatmap-labels-weeks {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 70px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .heatmap-cell {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            border-color: var(--primary);
+        }
+        .heatmap-day-num {
+            font-size: 9px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.4);
+            pointer-events: none;
+        }
+        body.light-mode .heatmap-day-num {
+            color: rgba(0, 0, 0, 0.3);
+        }
+        .heatmap-cell.completed-0 { background-color: var(--progress-bg); }
+        .heatmap-cell.completed-1 { background-color: rgba(16, 185, 129, 0.2); }
+        .heatmap-cell.completed-2 { background-color: rgba(16, 185, 129, 0.45); }
+        .heatmap-cell.completed-3 { background-color: rgba(16, 185, 129, 0.7); }
+        .heatmap-cell.completed-4 { background-color: var(--secondary); border-color: var(--secondary); }
+        .heatmap-cell.completed-4 .heatmap-day-num { color: #ffffff; }
+    </style>
+</head>
+<body class="{% if theme == 'light' %}light-mode{% else %}dark-mode{% endif %}">
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="container nav-container">
+            <a href="/" class="logo">
+                <span>🌱</span> Life Upgrade Planner
+            </a>
+            <nav class="nav-actions">
+                <a href="/dashboard" class="active">Dashboard</a>
+                <a href="/profile">Profile</a>
+                <form action="/toggle-theme" method="POST" style="display:inline; margin-left: 8px;">
+                    <button type="submit" class="theme-btn">
+                        {% if theme == 'light' %}🌙 Dark Mode{% else %}☀️ Light Mode{% endif %}
+                    </button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        
+        <!-- Flash messages warning/success -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-msg {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Dashboard Two-Column Layout -->
+        <div class="dashboard-grid">
+            
+            <!-- LEFT MAIN PANEL -->
+            <div>
+                <!-- Welcome & Top Metrics -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+                        <div>
+                            <h2 style="margin-bottom: 4px;">Welcome Back, {{ profile.name }}!</h2>
+                            <p style="margin-bottom: 0; font-size: 14px; font-weight: 500;">
+                                Path: <strong style="color: var(--primary);">{{ profile.domain }}</strong> ({{ profile.level }})
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <a href="/day/{{ current_day }}" class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;">
+                                Go to Day {{ current_day }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-container">
+                        <div class="progress-header">
+                            <span>Challenge Completion</span>
+                            <span>{{ completion_pct }}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ completion_pct }}%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="stats-row" style="margin-bottom: 0;">
+                        <div class="stat-card">
+                            <div class="val">Day {{ current_day }}</div>
+                            <div class="lbl">Current Day</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="val">🔥 {{ streak }}</div>
+                            <div class="lbl">Active Streak</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="val">{{ total_tasks_completed }}</div>
+                            <div class="lbl">Tasks Done</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="val">{{ total_habits_maintained }}</div>
+                            <div class="lbl">Habits Met</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Milestone Celebration Banner (If any milestones reached) -->
+                {% if streak == 21 or completed_days_count == 21 %}
+                    <div class="milestone-banner">
+                        <div class="icon">🏆</div>
+                        <div class="content">
+                            <h4>21-Day Challenge Mastered!</h4>
+                            <p>Unbelievable consistency. You have completed all 21 days of self-improvement! Keep maintaining these habits.</p>
+                        </div>
+                    </div>
+                {% elif streak >= 14 %}
+                    <div class="milestone-banner">
+                        <div class="icon">⭐</div>
+                        <div class="content">
+                            <h4>Two-Week Milestone Passed!</h4>
+                            <p>You have maintained a 14+ day streak. Your routine is hardening into core behavior. Finish strong!</p>
+                        </div>
+                    </div>
+                {% elif streak >= 7 %}
+                    <div class="milestone-banner">
+                        <div class="icon">✨</div>
+                        <div class="content">
+                            <h4>Week 1 Milestone Completed!</h4>
+                            <p>You survived the first critical week! The habits are beginning to feel normal. Maintain the momentum.</p>
+                        </div>
+                    </div>
+                {% elif streak >= 1 %}
+                    <div class="milestone-banner" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(99, 102, 241, 0.05)); border-color: var(--secondary);">
+                        <div class="icon">🌱</div>
+                        <div class="content">
+                            <h4>First Steps Taken</h4>
+                            <p>Excellent start! Your daily streak is active. Try to log your tasks at the same time tomorrow.</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- 21-Day Journey Title -->
+                <h2 class="journey-title">Your 21-Day Pathway</h2>
+                <div class="days-grid">
+                    {% for d in days %}
+                        <a href="/day/{{ d.day_number }}" class="day-cell-link">
+                            <div class="day-cell {% if d.is_complete %}completed{% elif d.day_number == current_day %}active{% endif %}">
+                                <div class="num">Day {{ d.day_number }}</div>
+                                <div class="status-lbl">
+                                    {% if d.is_complete %}
+                                        ✓ Completed
+                                    {% elif d.day_number == current_day %}
+                                        Active
+                                    {% else %}
+                                        Pending
+                                    {% endif %}
+                                </div>
+                                <div class="fraction">{{ d.completed_count }}/4 completed</div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Badges Unlocked Section -->
+                <div class="card badges-section">
+                    <h3>Unlocked Badges</h3>
+                    <p style="font-size: 13px; margin-bottom: 20px;">Earn badges by logging tasks, writing reflections, and building streaks.</p>
+                    <div class="badges-grid">
+                        {% for badge in badges %}
+                            <div class="badge-card {% if badge.unlocked %}unlocked{% endif %}">
+                                <div class="badge-icon">{{ badge.icon }}</div>
+                                <div class="badge-info">
+                                    <h5>{{ badge.name }}</h5>
+                                    <p>{{ badge.desc }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDEBAR PANEL -->
+            <div>
+                <!-- Daily Quote Box -->
+                <div class="quote-box">
+                    <h4 style="margin-bottom: 8px; color: var(--primary);">Daily Quote</h4>
+                    <p class="quote-text">"{{ quote_text }}"</p>
+                    <p class="quote-author">— {{ quote_author }}</p>
+                </div>
+
+                <!-- Habit Heatmap Card -->
+                <div class="card" style="padding: 24px;">
+                    <h3 style="margin-bottom: 4px;">Habit Heatmap</h3>
+                    <p style="font-size: 13px; margin-bottom: 16px;">Visualizing daily consistency. Click any day to log progress.</p>
+                    
+                    <div class="heatmap-container">
+                        <div class="heatmap-labels-weeks">
+                            <div>W1</div>
+                            <div>W2</div>
+                            <div>W3</div>
+                        </div>
+                        <div class="heatmap-grid">
+                            {% for d in days %}
+                                <a href="/day/{{ d.day_number }}" class="day-cell-link">
+                                    <div class="heatmap-cell completed-{{ d.completed_count }}" title="Day {{ d.day_number }}: {{ d.completed_count }}/4 completed">
+                                        <span class="heatmap-day-num">{{ d.day_number }}</span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="heatmap-legend" style="display:flex; justify-content:center; gap:8px; margin-top:16px; font-size:11px; align-items:center; color: var(--text-secondary);">
+                        <span>Fewer</span>
+                        <div class="heatmap-cell completed-0" style="width:12px; height:12px;"></div>
+                        <div class="heatmap-cell completed-1" style="width:12px; height:12px;"></div>
+                        <div class="heatmap-cell completed-2" style="width:12px; height:12px;"></div>
+                        <div class="heatmap-cell completed-3" style="width:12px; height:12px;"></div>
+                        <div class="heatmap-cell completed-4" style="width:12px; height:12px;"></div>
+                        <span>More</span>
+                    </div>
+                </div>
+
+                <!-- AI Coach Insights Card -->
+                <div class="card" style="border-color: var(--primary); background: linear-gradient(180deg, var(--bg-surface), rgba(99, 102, 241, 0.02));">
+                    <h3 style="color: var(--primary); margin-bottom: 8px;">🤖 AI Coach Insight</h3>
+                    <p style="font-size: 14px; line-height: 1.5; color: var(--text-primary);">
+                        {{ ai_coach_text }}
+                    </p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 0; font-style: italic;">
+                        AI analysis generated daily based on task logs and streak consistency.
+                    </p>
+                </div>
+
+                <!-- Conscious Lifestyle Suggestions Card -->
+                <div class="suggestions-panel card">
+                    <h3>💡 Core Suggestions</h3>
+                    <p style="font-size: 13px; margin-bottom: 16px;">Daily conscious improvements for the <strong>{{ profile.domain }}</strong> domain:</p>
+                    <ul class="suggestions-list">
+                        {% for sug in suggestions %}
+                            <li>{{ sug }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Quick actions card -->
+                <div class="card" style="padding: 24px;">
+                    <h3>Quick Actions</h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+                        <a href="/profile" class="btn btn-outline" style="width: 100%;">⚙️ Account Settings</a>
+                        <a href="/export-csv" class="btn btn-secondary" style="width: 100%;">📥 Export Progress CSV</a>
+                        
+                        <form action="/restart" method="POST" onsubmit="return confirm('WARNING: Are you absolutely sure you want to restart? This will delete all logged tasks, streaks, and reflections!');" style="width: 100%;">
+                            <button type="submit" class="btn btn-danger" style="width: 100%;">⚠️ Restart Challenge</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Life Upgrade Planner. Built for personal mastery. No JS required.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
